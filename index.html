@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClipVibe — Relatório Fundamentalista de Canal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,900;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080b10;
+    --bg2: #0e1320;
+    --bg3: #141926;
+    --card: #111827;
+    --border: rgba(255,255,255,0.06);
+    --gold: #d4a843;
+    --gold-light: #f0c96b;
+    --gold-dim: rgba(212,168,67,0.15);
+    --red: #e05252;
+    --red-dim: rgba(224,82,82,0.12);
+    --green: #4ade80;
+    --green-dim: rgba(74,222,128,0.1);
+    --blue: #60a5fa;
+    --blue-dim: rgba(96,165,250,0.1);
+    --amber: #fb923c;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --muted2: #9ca3af;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+
+  /* ─── NOISE TEXTURE ─── */
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events:none;
+    z-index:0;
+    opacity: 0.6;
+  }
+
+  /* ─── TOP GRADIENT ─── */
+  .bg-glow {
+    position: fixed;
+    top: -200px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 800px;
+    height: 500px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(212,168,67,0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(8,11,16,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    height: 56px;
+  }
+  .nav-brand {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 1.1rem;
+    color: var(--gold);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .nav-links {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-link {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 5px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .nav-link:hover { color: var(--gold); background: var(--gold-dim); }
+  .nav-badge {
+    margin-left: auto;
+    font-size: 0.65rem;
+    color: var(--muted);
+    white-space: nowrap;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ─── WRAPPER ─── */
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 32px 80px;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    padding: 72px 0 48px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--gold);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    opacity: 0.9;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.4rem, 5vw, 3.8rem);
+    font-weight: 900;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+  }
+  .hero h1 span { color: var(--gold); }
+  .hero-sub {
+    font-size: 0.95rem;
+    color: var(--muted2);
+    max-width: 600px;
+    margin-bottom: 40px;
+  }
+
+  /* ─── HERO STATS ─── */
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 2px;
+    background: var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .stat-cell {
+    background: var(--card);
+    padding: 20px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-cell::before {
+    content:'';
+    position:absolute;
+    top:0;left:0;right:0;
+    height:2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .stat-cell:hover::before { opacity: 1; }
+  .stat-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+    margin-bottom: 6px;
+    font-family: 'DM Mono', monospace;
+  }
+  .stat-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-delta {
+    font-size: 0.7rem;
+    font-family: 'DM Mono', monospace;
+  }
+  .stat-delta.neg { color: var(--red); }
+  .stat-delta.pos { color: var(--green); }
+  .stat-delta.warn { color: var(--amber); }
+
+  /* ─── SECTION HEADER ─── */
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 28px;
+    padding-top: 56px;
+  }
+  .section-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--gold);
+    letter-spacing: 0.12em;
+    background: var(--gold-dim);
+    border: 1px solid rgba(212,168,67,0.2);
+    padding: 3px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .section-rule {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ─── CARD ─── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 32px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: rgba(212,168,67,0.2); }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .card p { font-size: 0.9rem; color: var(--muted2); line-height: 1.75; }
+  .card p + p { margin-top: 10px; }
+
+  /* ─── AXIOM CARD ─── */
+  .axiom {
+    border-left: 3px solid var(--gold);
+    background: linear-gradient(135deg, var(--card) 0%, rgba(212,168,67,0.04) 100%);
+    padding: 24px 28px;
+    border-radius: 0 12px 12px 0;
+    margin-bottom: 16px;
+  }
+  .axiom-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--gold);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .axiom p { font-size: 0.88rem; color: var(--muted2); line-height: 1.75; }
+
+  /* ─── GOLD RULE ─── */
+  .gold-rule {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    background: linear-gradient(135deg, rgba(212,168,67,0.08) 0%, var(--card) 100%);
+    border: 1px solid rgba(212,168,67,0.18);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 20px 0;
+  }
+  .gold-rule-icon {
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .gold-rule-text {
+    font-size: 0.87rem;
+    color: var(--text);
+    line-height: 1.7;
+  }
+  .gold-rule-text strong { color: var(--gold-light); }
+
+  /* ─── OUTLIER GRID ─── */
+  .outlier-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .outlier-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 26px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .outlier-card:hover { border-color: rgba(212,168,67,0.25); transform: translateY(-2px); }
+  .outlier-views {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .outlier-views span { font-size: 1rem; color: var(--muted2); font-family: 'DM Mono', monospace; }
+  .outlier-title-text {
+    font-size: 0.8rem;
+    color: var(--muted2);
+    font-style: italic;
+    margin-bottom: 16px;
+  }
+  .outlier-pill {
+    display: inline-block;
+    font-size: 0.65rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.05em;
+    margin-bottom: 12px;
+  }
+  .pill-gold { background: var(--gold-dim); color: var(--gold); border: 1px solid rgba(212,168,67,0.2); }
+  .pill-red { background: var(--red-dim); color: var(--red); border: 1px solid rgba(224,82,82,0.2); }
+  .pill-blue { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(96,165,250,0.2); }
+  .pill-green { background: var(--green-dim); color: var(--green); border: 1px solid rgba(74,222,128,0.2); }
+  .outlier-analysis {
+    font-size: 0.83rem;
+    color: var(--muted2);
+    line-height: 1.7;
+  }
+  .outlier-bg-num {
+    position: absolute;
+    bottom: -20px;
+    right: 10px;
+    font-family: 'Playfair Display', serif;
+    font-size: 7rem;
+    font-weight: 900;
+    color: rgba(212,168,67,0.04);
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* ─── MATRIX ─── */
+  .matrix-wrapper {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 32px;
+    margin-bottom: 16px;
+  }
+  .matrix-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 24px;
+    text-align: center;
+  }
+  .matrix-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 12px;
+    height: 480px;
+  }
+  .matrix-cell {
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .matrix-cell.cow { background: rgba(74,222,128,0.06); border: 1px solid rgba(74,222,128,0.18); }
+  .matrix-cell.star { background: rgba(251,146,60,0.06); border: 1px solid rgba(251,146,60,0.18); }
+  .matrix-cell.diamond { background: rgba(96,165,250,0.06); border: 1px solid rgba(96,165,250,0.18); }
+  .matrix-cell.dead { background: rgba(224,82,82,0.04); border: 1px solid rgba(224,82,82,0.14); }
+  .matrix-cat {
+    font-size: 1.2rem;
+    margin-bottom: 2px;
+  }
+  .matrix-cat-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .matrix-cat-sub {
+    font-size: 0.65rem;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+  .matrix-item {
+    font-size: 0.76rem;
+    color: var(--muted2);
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.03);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    line-height: 1.4;
+  }
+  .matrix-item-views {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    flex-shrink: 0;
+    opacity: 0.7;
+  }
+  .matrix-axis-x {
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 16px;
+  }
+  .matrix-axis-y {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    position: absolute;
+    left: -20px;
+    top: 50%;
+    transform: translateX(-50%) rotate(180deg);
+  }
+
+  /* ─── RETENTION ─── */
+  .retention-chart {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    margin-bottom: 16px;
+  }
+  .ret-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 80px;
+    margin: 20px 0 8px;
+  }
+  .ret-bar {
+    flex: 1;
+    background: linear-gradient(to top, var(--gold) 0%, rgba(212,168,67,0.3) 100%);
+    border-radius: 3px 3px 0 0;
+    transition: opacity 0.2s;
+    min-height: 4px;
+    position: relative;
+  }
+  .ret-bar:hover { opacity: 0.8; }
+  .ret-bar.threshold {
+    background: linear-gradient(to top, var(--red) 0%, rgba(224,82,82,0.3) 100%);
+  }
+  .ret-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+  }
+  .ret-threshold-line {
+    width: 100%;
+    height: 1px;
+    background: rgba(224,82,82,0.4);
+    margin: -82px 0 0;
+    position: relative;
+    z-index: 2;
+  }
+  .ret-threshold-label {
+    position: absolute;
+    right: 0;
+    top: -14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--red);
+    background: var(--card);
+    padding: 0 4px;
+  }
+
+  /* ─── PACKAGING ─── */
+  .packaging-compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .pkg-bad, .pkg-good {
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .pkg-bad { background: var(--red-dim); border: 1px solid rgba(224,82,82,0.2); }
+  .pkg-good { background: var(--green-dim); border: 1px solid rgba(74,222,128,0.15); }
+  .pkg-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .pkg-bad .pkg-label { color: var(--red); }
+  .pkg-good .pkg-label { color: var(--green); }
+  .pkg-item {
+    font-size: 0.83rem;
+    color: var(--muted2);
+    line-height: 1.6;
+  }
+  .pkg-item strong { display: block; font-size: 0.73rem; margin-bottom: 4px; }
+
+  /* ─── LEAKAGE ─── */
+  .leakage-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .leakage-item {
+    display: flex;
+    gap: 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    align-items: flex-start;
+    transition: border-color 0.2s;
+  }
+  .leakage-item:hover { border-color: rgba(224,82,82,0.2); }
+  .leakage-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--red);
+    opacity: 0.5;
+    line-height: 1;
+    flex-shrink: 0;
+    width: 36px;
+  }
+  .leakage-content h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .leakage-content p { font-size: 0.84rem; color: var(--muted2); line-height: 1.7; }
+
+  /* ─── IDENTITY CONFLICT ─── */
+  .conflict-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .conflict-col {
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .conflict-col.pop { background: var(--green-dim); border: 1px solid rgba(74,222,128,0.15); }
+  .conflict-col.piano { background: var(--red-dim); border: 1px solid rgba(224,82,82,0.2); }
+  .conflict-col-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .conflict-col.pop .conflict-col-label { color: var(--green); }
+  .conflict-col.piano .conflict-col-label { color: var(--red); }
+  .conflict-item {
+    font-size: 0.8rem;
+    color: var(--muted2);
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .conflict-item:last-child { border-bottom: none; }
+  .conflict-views {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    flex-shrink: 0;
+  }
+
+  /* ─── ACTION PLAN ─── */
+  .action-list {
+    counter-reset: action;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .action-item {
+    display: flex;
+    gap: 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    align-items: flex-start;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+  .action-item:hover { border-color: rgba(212,168,67,0.2); }
+  .action-step {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--gold);
+    background: var(--gold-dim);
+    border: 1px solid rgba(212,168,67,0.2);
+    border-radius: 6px;
+    padding: 4px 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .action-content h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .action-content p { font-size: 0.84rem; color: var(--muted2); line-height: 1.7; }
+  .action-content code {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    background: rgba(255,255,255,0.05);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--gold-light);
+    display: block;
+    margin: 6px 0;
+    padding: 8px 12px;
+    border-left: 2px solid var(--gold);
+    line-height: 1.6;
+  }
+
+  /* ─── PAUTA ─── */
+  .pauta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .pauta-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .pauta-card:hover { border-color: rgba(212,168,67,0.2); transform: translateY(-2px); }
+  .pauta-icon { font-size: 1.4rem; margin-bottom: 10px; }
+  .pauta-card h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .pauta-card p { font-size: 0.8rem; color: var(--muted2); line-height: 1.65; }
+
+  /* ─── CONTENT TYPE CHART ─── */
+  .content-type-wrap {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    margin-bottom: 16px;
+  }
+  .donut-wrap {
+    flex-shrink: 0;
+    width: 120px;
+    height: 120px;
+    position: relative;
+  }
+  .donut-svg { transform: rotate(-90deg); }
+  .donut-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+  }
+  .donut-pct { font-size: 1.4rem; font-weight: 700; color: var(--amber); }
+  .donut-sub { font-size: 0.6rem; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .content-type-legend { flex: 1; }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 0.84rem;
+  }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .legend-right { margin-left: auto; font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--muted); }
+
+  /* ─── SYNTHESIS ─── */
+  .synthesis {
+    background: linear-gradient(135deg, rgba(212,168,67,0.06) 0%, var(--card) 60%);
+    border: 1px solid rgba(212,168,67,0.18);
+    border-radius: 16px;
+    padding: 40px;
+    margin-top: 56px;
+    position: relative;
+    overflow: hidden;
+  }
+  .synthesis::before {
+    content: '"';
+    position: absolute;
+    top: -20px;
+    left: 30px;
+    font-family: 'Playfair Display', serif;
+    font-size: 14rem;
+    color: rgba(212,168,67,0.05);
+    line-height: 1;
+    pointer-events: none;
+  }
+  .synthesis h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+  .synthesis p { font-size: 0.9rem; color: var(--muted2); line-height: 1.8; margin-bottom: 14px; }
+  .synthesis p strong { color: var(--text); }
+  .synthesis .highlight-phrase {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--gold-light);
+    font-style: italic;
+    border-left: 3px solid var(--gold);
+    padding-left: 20px;
+    margin: 24px 0;
+    line-height: 1.6;
+  }
+  .synthesis-gap {
+    display: flex;
+    gap: 32px;
+    align-items: stretch;
+    margin: 28px 0;
+    background: rgba(0,0,0,0.2);
+    border-radius: 12px;
+    padding: 24px;
+  }
+  .synthesis-gap-col {
+    flex: 1;
+    text-align: center;
+  }
+  .synthesis-gap-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .synthesis-gap-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .synthesis-gap-div {
+    width: 1px;
+    background: var(--border);
+    align-self: stretch;
+  }
+  .synthesis-gap-arrow {
+    display: flex;
+    align-items: center;
+    color: var(--muted);
+    font-size: 1.4rem;
+  }
+
+  /* ─── EXPANSION MENU ─── */
+  .expansion {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px;
+    margin-top: 28px;
+  }
+  .expansion h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: var(--gold);
+  }
+  .expansion-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .expansion-item {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .expansion-item:hover { border-color: rgba(212,168,67,0.25); background: rgba(212,168,67,0.03); }
+  .expansion-n {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: var(--gold);
+    opacity: 0.5;
+    width: 28px;
+    flex-shrink: 0;
+    text-align: center;
+    line-height: 1;
+  }
+  .expansion-text { font-size: 0.86rem; color: var(--muted2); line-height: 1.5; }
+  .expansion-arrow { margin-left: auto; color: var(--muted); font-size: 0.9rem; flex-shrink: 0; }
+
+  /* ─── SOCRÁTICA ─── */
+  .socratic {
+    background: var(--bg3);
+    border: 1px solid rgba(96,165,250,0.15);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 16px 0;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .socratic-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 2px; }
+  .socratic p { font-size: 0.86rem; color: var(--blue); line-height: 1.7; font-style: italic; }
+
+  /* ─── PARALLAX NUMBER ─── */
+  .section-bg-text {
+    position: absolute;
+    font-family: 'Playfair Display', serif;
+    font-size: 12rem;
+    font-weight: 900;
+    color: rgba(212,168,67,0.025);
+    right: -20px;
+    bottom: -40px;
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* ─── COLOR PILLS ROW ─── */
+  .colors-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 14px 0;
+  }
+  .color-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.8rem;
+    color: var(--muted2);
+  }
+  .color-swatch { width: 14px; height: 14px; border-radius: 3px; flex-shrink: 0; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 0 0;
+    margin-top: 56px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: gap;
+    gap: 12px;
+  }
+  .footer-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--gold);
+    font-weight: 700;
+  }
+  .footer-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--muted);
+    text-align: right;
+    line-height: 1.6;
+  }
+
+  /* ─── FADE IN ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero { animation: fadeUp 0.6s ease both; }
+  .hero-stats { animation: fadeUp 0.6s 0.15s ease both; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 680px) {
+    nav { padding: 0 16px; }
+    .wrapper { padding: 0 16px 60px; }
+    .matrix-grid { grid-template-columns: 1fr; height: auto; }
+    .packaging-compare { grid-template-columns: 1fr; }
+    .conflict-grid { grid-template-columns: 1fr; }
+    .content-type-wrap { flex-direction: column; }
+    .synthesis-gap { flex-direction: column; gap: 16px; }
+    .synthesis-gap-div { width: 100%; height: 1px; }
+    .synthesis-gap-arrow { transform: rotate(90deg); }
+    .hero h1 { font-size: 2.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+
+<nav>
+  <div class="nav-brand">ClipVibe ✦ Auditoria</div>
+  <div class="nav-links">
+    <a class="nav-link" href="#axiomas">Axiomas</a>
+    <a class="nav-link" href="#viralidade">Viralidade</a>
+    <a class="nav-link" href="#ranking">Ranking</a>
+    <a class="nav-link" href="#retencao">Retenção</a>
+    <a class="nav-link" href="#embalagem">Embalagem</a>
+    <a class="nav-link" href="#sessao">Sessão</a>
+    <a class="nav-link" href="#divida">Dívida Técnica</a>
+    <a class="nav-link" href="#acao">Ação</a>
+    <a class="nav-link" href="#pauta">Pauta</a>
+    <a class="nav-link" href="#sintese">Síntese</a>
+  </div>
+  <div class="nav-badge">Abril 2026 · @brunomayson</div>
+</nav>
+
+<div class="wrapper">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-eyebrow">📊 Relatório Fundamentalista de Canal · Auditoria Forense</div>
+    <h1>ClipVibe<br><span>@brunomayson</span></h1>
+    <p class="hero-sub">Cientista de Dados de Audiência & Estrategista Sênior de YouTube — Análise completa do canal com 202 vídeos no nicho de Pop Culture (Shakira-core + Adele)</p>
+
+    <div class="hero-stats">
+      <div class="stat-cell">
+        <div class="stat-label">Inscritos</div>
+        <div class="stat-value">70,2k</div>
+        <div class="stat-delta warn">Canal ativo</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">Total de Vídeos</div>
+        <div class="stat-value">202</div>
+        <div class="stat-delta warn">Shorts + Long-form</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">Views · 7 dias</div>
+        <div class="stat-value">301k</div>
+        <div class="stat-delta neg">▼ −61,52% vs semana ant.</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">Receita Estimada</div>
+        <div class="stat-value">US$59</div>
+        <div class="stat-delta neg">▼ Muito abaixo do potencial</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">Short Top</div>
+        <div class="stat-value">34M</div>
+        <div class="stat-delta pos">▲ Cultural monument</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">Long-form Top</div>
+        <div class="stat-value">9,5k</div>
+        <div class="stat-delta neg">▼ 3.500× abaixo do Short</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">Uploads/Semana</div>
+        <div class="stat-value">~0</div>
+        <div class="stat-delta neg">▼ Frequência zerada</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">Duração Média</div>
+        <div class="stat-value">15 min</div>
+        <div class="stat-delta warn">Long-form padrão</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEÇÃO 1 – AXIOMAS -->
+  <section id="axiomas">
+    <div class="section-header">
+      <div class="section-num">Seção 01</div>
+      <div class="section-title">Axiomas da Análise Fundamentalista</div>
+      <div class="section-rule"></div>
+    </div>
+
+    <div class="axiom">
+      <div class="axiom-label">Axioma #1 — Vídeos são Ativos Financeiros</div>
+      <p>Um Short com 34 milhões de views não é um "momento de sorte" — é um ativo que pagou dividendos de atenção em escala industrial. Um vídeo long-form com 513 views não é um fracasso moral — é um título podre no seu portfólio que drena credibilidade de marca junto ao algoritmo.</p>
+    </div>
+
+    <div class="axiom">
+      <div class="axiom-label">Axioma #2 — O YouTube é um Motor de Recomendação</div>
+      <p>Atenção é a moeda do ecossistema digital. O YouTube não é uma plataforma social — é um mecanismo de busca acoplado a um motor de recomendação cujo único objetivo é maximizar o <strong>Session Time</strong> do usuário. Cada vídeo seu é uma aposta: ou ele mantém o usuário na plataforma (e o algoritmo te recompensa), ou ele expulsa o usuário (e o algoritmo te penaliza silenciosamente).</p>
+    </div>
+
+    <div class="gold-rule">
+      <div class="gold-rule-icon">⚖️</div>
+      <div class="gold-rule-text"><strong>Regra de Ouro #1 —</strong> Um canal saudável, do ponto de vista algorítmico, é aquele que possui <strong>consistência de nicho</strong>, alta taxa de conclusão de vídeo e um portfólio onde pelo menos <strong>20% dos títulos</strong> operam como "Cash Cows" de busca orgânica — gerando tráfego sem nenhum novo investimento de produção.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚠️ Assimetria Clínica do ClipVibe</div>
+      <p>O canal tem uma assimetria brutal: o braço de Shorts está vivo e pulsando com monstruosos 34M de views no topo, enquanto o braço de long-form está em estado vegetativo com pico de 9,5 mil views. Isso não é um canal equilibrado. É um canal com um motor funcionando e outro desligado — e os dois precisam se alimentar mutuamente para o crescimento composto ser atingido.</p>
+    </div>
+  </section>
+
+  <!-- SEÇÃO 2 – VIRALIDADE -->
+  <section id="viralidade">
+    <div class="section-header">
+      <div class="section-num">Seção 02</div>
+      <div class="section-title">Autópsia da Viralidade: Dissecando os Outliers</div>
+      <div class="section-rule"></div>
+    </div>
+
+    <div class="outlier-grid">
+      <div class="outlier-card">
+        <div class="outlier-bg-num">34M</div>
+        <div class="outlier-views">34M <span>views</span></div>
+        <div class="outlier-title-text">"She's not just an amazing singer — she's a cultural monument."</div>
+        <div class="outlier-pill pill-gold">Broad Appeal</div>
+        <div class="outlier-analysis">
+          <strong style="color:var(--text); font-size:0.8rem;">Ideia —</strong> Apelo universal que transcende o nicho de fãs declarados. Qualquer pessoa que já ouviu "Hips Don't Lie" possui uma memória emocional ativável por esse conceito.<br><br>
+          <strong style="color:var(--text); font-size:0.8rem;">Embalagem —</strong> "Cultural monument" é uma afirmação superlativa que exige confirmação ou refutação. Curiosity Gap aplicado com precisão cirúrgica.<br><br>
+          <strong style="color:var(--text); font-size:0.8rem;">Payoff —</strong> Alinhamento Perfeito entre ideia, hook e entrega emocional. Loop Rate máximo.
+        </div>
+      </div>
+
+      <div class="outlier-card">
+        <div class="outlier-bg-num">19M</div>
+        <div class="outlier-views">19M <span>views</span></div>
+        <div class="outlier-title-text">"🔥 QUÍMICA PERFECTA"</div>
+        <div class="outlier-pill pill-blue">Ambiguidade Emocional</div>
+        <div class="outlier-analysis">
+          "Química perfeita" entre quem? Entre Shakira e Maluma? Entre Shakira e o palco? O título não responde — e essa lacuna força o clique.<br><br>
+          O contexto Shakira + Maluma carrega uma carga narrativa pré-existente (drama de relacionamento, música "Chantaje") que o conteúdo simplesmente reativou. <strong style="color:var(--text)">Você não criou a narrativa; você encontrou a chave para abrir uma porta já emocionalmente carregada.</strong>
+        </div>
+      </div>
+
+      <div class="outlier-card">
+        <div class="outlier-bg-num">8M</div>
+        <div class="outlier-views">8,4M <span>views</span></div>
+        <div class="outlier-title-text">"MALUMA hace que SHAKIRA se SONROJE"</div>
+        <div class="outlier-pill pill-red">Incongruência de Status</div>
+        <div class="outlier-analysis">
+          "Fazer Shakira corar" é uma micro-promessa de vulnerabilidade de uma figura pública percebida como invulnerável.<br><br>
+          O cérebro processa isso como <strong style="color:var(--text)">incongruência de status</strong> — um dos gatilhos de atenção mais poderosos documentados em psicologia cognitiva. Você não precisa de equipamento caro. Você precisa entender que cada título é uma micro-promessa emocional.
+        </div>
+      </div>
+    </div>
+
+    <div class="socratic">
+      <div class="socratic-icon">🔍</div>
+      <p>Pergunta Socrática: Se você silenciasse completamente o Short dos 19M, o usuário ainda entenderia o valor emocional da cena apenas pela linguagem corporal? Se a resposta for sim — você acertou a embalagem na camada mais profunda possível.</p>
+    </div>
+  </section>
+
+  <!-- SEÇÃO 3 – RANKING / MATRIZ -->
+  <section id="ranking">
+    <div class="section-header">
+      <div class="section-num">Seção 03</div>
+      <div class="section-title">Ranking de Performance: Matriz de Valor</div>
+      <div class="section-rule"></div>
+    </div>
+
+    <div class="card">
+      <p>A Matriz de Valor do Vídeo possui dois eixos: <strong style="color:var(--text)">Eixo X</strong> (Relevância de Busca — tráfego orgânico perpétuo vs. dependência de Browse) e <strong style="color:var(--text)">Eixo Y</strong> (Apelo de Clique — combinação de CTR + retenção inicial). Os quatro quadrantes definem as categorias de cada ativo no portfólio.</p>
+    </div>
+
+    <div class="matrix-wrapper">
+      <div class="matrix-title">↑ Apelo de Clique (CTR + Retenção) · → Relevância de Busca (SEO)</div>
+      <div class="matrix-grid">
+        <!-- Quadrante: Star (Alto apelo, baixa busca) -->
+        <div class="matrix-cell star">
+          <div class="matrix-cat">⭐</div>
+          <div class="matrix-cat-title">Shooting Stars</div>
+          <div class="matrix-cat-sub">Alto CTR · Baixa Busca Perpétua</div>
+          <div class="matrix-item"><span class="matrix-item-views">160K</span> Bad Bunny Super Bowl 2026: ¿Shakira Invitada?</div>
+          <div class="matrix-item"><span class="matrix-item-views">151K</span> Shakira's Met Gala Look Goes Viral</div>
+          <div class="matrix-item"><span class="matrix-item-views">77K</span> ¡Tiene 48 años! Shakira rompe la física en Miami</div>
+          <div style="margin-top:8px;font-size:0.75rem;color:var(--amber);">Efêmeros · Pico 72h · Alto risco/alta recompensa</div>
+        </div>
+        <!-- Quadrante: Cash Cow (Alto apelo, alta busca) -->
+        <div class="matrix-cell cow">
+          <div class="matrix-cat">🐄</div>
+          <div class="matrix-cat-title">Cash Cows</div>
+          <div class="matrix-cat-sub">Ativos de Dividendo Perpétuo</div>
+          <div class="matrix-item"><span class="matrix-item-views">34M</span> Cultural monument (Short)</div>
+          <div class="matrix-item"><span class="matrix-item-views">19M</span> 🔥 QUÍMICA PERFECTA (Short)</div>
+          <div class="matrix-item"><span class="matrix-item-views">4,2M</span> Só a Adele Pra Fazer Isso...</div>
+          <div class="matrix-item"><span class="matrix-item-views">504K</span> The Real Reason Shakira Left Piqué</div>
+          <div style="margin-top:8px;font-size:0.75rem;color:var(--green);">Nunca deletar · Atualizar descrições com SEO de cauda longa</div>
+        </div>
+        <!-- Quadrante: Dead Weight (Baixo CTR, baixa busca) -->
+        <div class="matrix-cell dead">
+          <div class="matrix-cat">💀</div>
+          <div class="matrix-cat-title">Dead Weight</div>
+          <div class="matrix-cat-sub">Lastro no Portfólio</div>
+          <div class="matrix-item"><span class="matrix-item-views">513</span> Shakira Owns the Stage, Live 2025 (LF)</div>
+          <div class="matrix-item"><span class="matrix-item-views">382</span> Shakira bailando Loka Loka Loka (LF)</div>
+          <div class="matrix-item"><span class="matrix-item-views">119</span> Bruno canta 'My All' para Casamento</div>
+          <div class="matrix-item"><span class="matrix-item-views">92</span> Temporary Heaven – Piano Ballad</div>
+          <div class="matrix-item"><span class="matrix-item-views">52</span> Thousand Years – piano, violino e cello</div>
+          <div style="margin-top:8px;font-size:0.75rem;color:var(--red);">Conflito de identidade de nicho · Drena credibilidade algorítmica</div>
+        </div>
+        <!-- Quadrante: Underdog (Baixo CTR, alta busca) -->
+        <div class="matrix-cell diamond">
+          <div class="matrix-cat">💎</div>
+          <div class="matrix-cat-title">Underdogs</div>
+          <div class="matrix-cat-sub">Joias Escondidas · Potencial Bloqueado</div>
+          <div class="matrix-item"><span class="matrix-item-views">504K</span> SHAKIRA: Evolution 1995 to 2025</div>
+          <div class="matrix-item"><span class="matrix-item-views">134K</span> Why Shakira DESTROYED Piqué (Explained)</div>
+          <div class="matrix-item"><span class="matrix-item-views">?</span> Adele: bastidores e histórias</div>
+          <div style="margin-top:8px;font-size:0.75rem;color:var(--blue);">Embalagem fraca para produto forte · Re-capa + Re-título urgente</div>
+        </div>
+      </div>
+      <div class="matrix-axis-x">← BAIXA RELEVÂNCIA DE BUSCA ——————————————————— ALTA RELEVÂNCIA DE BUSCA →</div>
+    </div>
+
+    <div class="gold-rule">
+      <div class="gold-rule-icon">⚖️</div>
+      <div class="gold-rule-text"><strong>Regra de Ouro #2 —</strong> Um canal que publica "Shakira cultural monument" e "Thousand Years piano ensaio" no mesmo portfólio está enviando sinais contraditórios ao motor de recomendação. O algoritmo não é burro — ele é matemático. Ele não sabe para quem enviar seu conteúdo se você mesmo não sabe quem é seu canal.</div>
+    </div>
+  </section>
+
+  <!-- SEÇÃO 4 – RETENÇÃO -->
+  <section id="retencao">
+    <div class="section-header">
+      <div class="section-num">Seção 04</div>
+      <div class="section-title">Diagnóstico de Retenção: O Coração do Algoritmo</div>
+      <div class="section-rule"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📉 O Eletrocardiograma do Vídeo</div>
+      <p>O gráfico de retenção de um vídeo é um eletrocardiograma. Uma linha plana é morte clínica. Picos abruptos para baixo são infartos localizados — e cada um deles tem um nome e uma causa identificável.</p>
+    </div>
+
+    <div class="retention-chart">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <div style="font-family:'Playfair Display',serif; font-size:0.95rem; font-weight:600;">Curva de Retenção Típica — Long-Form 15 min</div>
+        <div style="font-family:'DM Mono',monospace; font-size:0.65rem; color:var(--muted);">Projeção diagnóstica</div>
+      </div>
+      <div style="position:relative;">
+        <div class="ret-bars">
+          <div class="ret-bar" style="height:90%;" title="0–30s"></div>
+          <div class="ret-bar" style="height:72%;" title="30–60s"></div>
+          <div class="ret-bar" style="height:58%;" title="1–2min"></div>
+          <div class="ret-bar" style="height:50%;" title="2–3min"></div>
+          <div class="ret-bar" style="height:47%;" title="3–4min"></div>
+          <div class="ret-bar threshold" style="height:38%;" title="4–5min"></div>
+          <div class="ret-bar threshold" style="height:31%;" title="5–6min"></div>
+          <div class="ret-bar threshold" style="height:27%;" title="6–7min"></div>
+          <div class="ret-bar threshold" style="height:24%;" title="7–8min"></div>
+          <div class="ret-bar threshold" style="height:20%;" title="8–9min"></div>
+          <div class="ret-bar threshold" style="height:18%;" title="9–10min"></div>
+          <div class="ret-bar threshold" style="height:16%;" title="10–11min"></div>
+          <div class="ret-bar threshold" style="height:15%;" title="11–12min"></div>
+          <div class="ret-bar threshold" style="height:14%;" title="12–13min"></div>
+          <div class="ret-bar threshold" style="height:13%;" title="13–14min"></div>
+          <div class="ret-bar threshold" style="height:12%;" title="14–15min"></div>
+        </div>
+        <div style="height:1px; background:rgba(224,82,82,0.5); margin-top:-44px; position:relative;">
+          <span style="position:absolute; right:0; top:-18px; font-family:'DM Mono',monospace; font-size:0.6rem; color:var(--red); background:var(--card); padding:0 4px;">50% threshold mínimo aos 7,5 min</span>
+        </div>
+      </div>
+      <div class="ret-label" style="margin-top:8px;">
+        <span>0s</span><span>2 min</span><span>4 min</span><span>6 min</span><span>8 min</span><span>10 min</span><span>12 min</span><span>15 min</span>
+      </div>
+      <div style="margin-top:14px; display:flex; gap:16px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:6px; font-size:0.75rem; color:var(--muted2);">
+          <div style="width:12px; height:8px; background:var(--gold); border-radius:2px;"></div>
+          Zona segura (acima do threshold)
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; font-size:0.75rem; color:var(--muted2);">
+          <div style="width:12px; height:8px; background:var(--red); border-radius:2px;"></div>
+          Zona de throttle algorítmico
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🩺 Diagnóstico do Long-Form do ClipVibe</div>
+      <p>O melhor long-form tem 9,5 mil views em um canal com 70 mil inscritos. Isso representa uma <strong style="color:var(--text)">taxa de penetração de apenas 13,5%</strong> da base inscrita — catastroficamente abaixo dos 25–40% esperados para um canal saudável. O diagnóstico mais provável: as introduções long-form estão matando o vídeo antes dos primeiros 30 segundos.</p>
+    </div>
+
+    <div class="gold-rule">
+      <div class="gold-rule-icon">⚖️</div>
+      <div class="gold-rule-text"><strong>Regra de Ouro #3 —</strong> Retenção média acima de <strong>50% na marca de 50% do vídeo</strong> (ex: 50% da audiência ainda presente aos 7,5 min de um vídeo de 15 min) é o threshold mínimo para o algoritmo considerar o conteúdo "de qualidade". Abaixo disso, o vídeo entra em modo de distribuição restrita progressiva.</div>
+    </div>
+  </section>
+
+  <!-- SEÇÃO 5 – EMBALAGEM -->
+  <section id="embalagem">
+    <div class="section-header">
+      <div class="section-num">Seção 05</div>
+      <div class="section-title">O Paradoxo da Embalagem: CTR, Capas e Títulos</div>
+      <div class="section-rule"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚡ O Paradoxo do Clickbait</div>
+      <p>Um CTR altíssimo com retenção péssima mata o vídeo mais rápido do que um CTR medíocre com retenção excelente. Quando o CTR dispara nas primeiras horas (12–15%), o algoritmo amplia a distribuição. Mas se a retenção colapsa — porque o título prometeu algo que o vídeo não entregou — o motor de recomendação corta a distribuição de forma agressiva. O motivo é matemático: você consumiu a atenção de um grande número de pessoas e as decepcionou.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔀 A Regra da Redundância Zero</div>
+      <p>A capa (thumbnail) e o título não devem conter a mesma informação. Eles devem ser duas metades de uma equação que só se resolve quando o usuário clica.</p>
+    </div>
+
+    <div class="packaging-compare">
+      <div class="pkg-bad">
+        <div class="pkg-label">❌ Exemplo Ruim — Redundante</div>
+        <div class="pkg-item">
+          <strong>Título:</strong> "Shakira dança no palco em Miami"
+        </div>
+        <div class="pkg-item" style="margin-top:8px;">
+          <strong>Thumbnail:</strong> Texto escrito "SHAKIRA DANÇA NO PALCO EM MIAMI"
+        </div>
+        <div style="margin-top:10px; font-size:0.75rem; color:var(--red);">Zero tensão cognitiva. Zero motivo para clicar.</div>
+      </div>
+      <div class="pkg-good">
+        <div class="pkg-label">✅ Exemplo Correto — Complementar</div>
+        <div class="pkg-item">
+          <strong>Título:</strong> "Ela tem 48 anos e fez ISSO no palco" → Curiosity Gap (quem? o quê?)
+        </div>
+        <div class="pkg-item" style="margin-top:8px;">
+          <strong>Thumbnail:</strong> Shakira em posição extrema + expressão de choque do apresentador → complementa o "ISSO" sem revelar
+        </div>
+        <div style="margin-top:10px; font-size:0.75rem; color:var(--green);">Equação incompleta que só se resolve no clique.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🌑 Psicologia das Cores & Dark Mode</div>
+      <p>70%+ dos usuários do YouTube mobile assistem no Dark Mode. Fundos escuros dissolvem o thumbnail no feed e o tornam invisível. Os três elementos que sobrevivem com máxima eficiência:</p>
+      <div class="colors-row">
+        <div class="color-pill"><div class="color-swatch" style="background:#ffffff;"></div> Branco puro — máximo contraste</div>
+        <div class="color-pill"><div class="color-swatch" style="background:#faff00;"></div> Amarelo neon — sobrevive ao dark</div>
+        <div class="color-pill"><div class="color-swatch" style="background:#ff3b30;"></div> Vermelho saturado — hierarquia visual</div>
+        <div class="color-pill"><div class="color-swatch" style="background:#ff6a00;"></div> Laranja — atenção biológica</div>
+        <div class="color-pill"><div class="color-swatch" style="background:#e040fb;"></div> Magenta — elemento único saturado</div>
+      </div>
+      <p>Olhando para os seus top-performers: o Short de 34M usa texto em fundo com imagem de Shakira. O de 19M usa emoji de fogo e texto mínimo. O padrão dos seus vencedores é <strong style="color:var(--text)">consistentemente minimalista e emocionalmente direto</strong> — e isso deve ser norma, não acidente.</p>
+    </div>
+
+    <div class="gold-rule">
+      <div class="gold-rule-icon">⚖️</div>
+      <div class="gold-rule-text"><strong>Regra de Ouro #4 —</strong> Teste mental obrigatório antes de publicar: reduza sua thumbnail a <strong>80×45 pixels</strong> (o tamanho no feed mobile lateral). Se você não conseguir identificar o elemento principal em menos de <strong>1,5 segundos</strong>, a embalagem falhou.</div>
+    </div>
+
+    <div class="socratic">
+      <div class="socratic-icon">🔍</div>
+      <p>Pergunta Socrática: Se você cobrir o título do seu Short mais recente com um post-it e olhar só para a thumbnail, você ainda consegue formular uma pergunta que te faça querer clicar? Se a resposta for não, sua embalagem está incompleta.</p>
+    </div>
+  </section>
+
+  <!-- SEÇÃO 6 – SESSÃO -->
+  <section id="sessao">
+    <div class="section-header">
+      <div class="section-num">Seção 06</div>
+      <div class="section-title">Estratégia de Arquitetura de Sessão (Binge-Watching)</div>
+      <div class="section-rule"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⏱️ Session Time — A Métrica Invisível</div>
+      <p>Session Time é a métrica que o YouTube nunca vai te mostrar diretamente no Studio, mas que determina mais do que qualquer outra se o algoritmo te distribui ou te suprime. Se o usuário assiste seu vídeo e fecha o YouTube, você zerou o Session Time. Se ele assiste e em seguida assiste mais 4 vídeos, você contribuiu massivamente para o Session Time da plataforma — e o algoritmo te recompensa com distribuição proporcional.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔗 A Teoria da Continuidade</div>
+      <p>O maior erro dos criadores nos finais de vídeo é tratar o encerramento como um fechamento. O final de um vídeo é a abertura do próximo. A Teoria da Continuidade diz que o usuário não deve nunca sentir que chegou a um ponto final — deve sempre sentir que está no meio de uma jornada.</p>
+
+      <div style="margin-top:16px; display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div style="background:var(--red-dim); border:1px solid rgba(224,82,82,0.2); border-radius:10px; padding:16px;">
+          <div style="font-family:'DM Mono',monospace; font-size:0.6rem; color:var(--red); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:8px;">❌ Script Proibido</div>
+          <p style="font-size:0.82rem; font-style:italic; color:var(--muted2);">"Espero que tenham gostado, se inscreva, deixa o like, até o próximo!"</p>
+        </div>
+        <div style="background:var(--green-dim); border:1px solid rgba(74,222,128,0.15); border-radius:10px; padding:16px;">
+          <div style="font-family:'DM Mono',monospace; font-size:0.6rem; color:var(--green); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:8px;">✅ Script de Continuidade</div>
+          <p style="font-size:0.82rem; font-style:italic; color:var(--muted2);">"Mas o que você acabou de ver é só a superfície — a história real de por que Shakira tomou essa decisão está neste vídeo aqui. Se você não assistir, vai ficar com metade da história."</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📋 Arquitetura de Playlists como Funil de Sessão</div>
+      <p>Playlists temáticas não são apenas organização — são máquinas de autoplay. Crie playlists com nomenclatura de query de busca:</p>
+      <div style="margin-top:12px; display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; gap:10px; align-items:center; font-size:0.83rem;">
+          <span style="color:var(--red);">❌</span>
+          <span style="color:var(--muted2); font-style:italic;">"Meus Shorts sobre Shakira"</span>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; font-size:0.83rem;">
+          <span style="color:var(--green);">✅</span>
+          <span style="color:var(--text);">"Shakira: Reações, Dramas e Momentos Históricos"</span>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; font-size:0.83rem;">
+          <span style="color:var(--green);">✅</span>
+          <span style="color:var(--text);">"Adele: Performances Emocionantes e Bastidores"</span>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; font-size:0.83rem;">
+          <span style="color:var(--green);">✅</span>
+          <span style="color:var(--text);">"Shakira vs Piqué: A História Completa"</span>
+          <span style="font-family:'DM Mono',monospace; font-size:0.6rem; color:var(--gold); background:var(--gold-dim); padding:2px 6px; border-radius:4px;">narrative arc poderosa</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="gold-rule">
+      <div class="gold-rule-icon">⚖️</div>
+      <div class="gold-rule-text"><strong>Regra de Ouro #5 —</strong> Configure as End Screens de seus long-forms para sempre apontar para o <strong>vídeo mais assistido do canal</strong>, não para o mais recente. O vídeo mais assistido tem o CTR de tela final mais alto por ter provado valor previamente — isso maximiza a conversão de sessão.</div>
+    </div>
+  </section>
+
+  <!-- SEÇÃO 7 – DÍVIDA TÉCNICA -->
+  <section id="divida">
+    <div class="section-header">
+      <div class="section-num">Seção 07</div>
+      <div class="section-title">Dívida Técnica e Vazamentos de Audiência</div>
+      <div class="section-rule"></div>
+    </div>
+
+    <div class="card">
+      <p>Este é o diagnóstico mais desconfortável, porque os problemas aqui são estruturais e repetitivos — cada vídeo publicado sem corrigir esses erros está sangrando audiência de forma sistemática.</p>
+    </div>
+
+    <div class="leakage-list">
+      <div class="leakage-item">
+        <div class="leakage-num">01</div>
+        <div class="leakage-content">
+          <h4>A Introdução Prolixa — O Pecado Original do Long-Form</h4>
+          <p>Meça quantos segundos levam até a primeira informação nova, surpreendente ou emocionalmente impactante ser entregue. Se a resposta for mais de 15 segundos, você tem uma introdução prolixa. O equivalente em long-form do "Cold Open" que funciona nos seus Shorts deve ser aplicado aqui: <strong>comece no clímax, retroceda para o contexto depois.</strong></p>
+        </div>
+      </div>
+      <div class="leakage-item">
+        <div class="leakage-num">02</div>
+        <div class="leakage-content">
+          <h4>Conflito de Identidade de Nicho — O Mais Grave</h4>
+          <p>O algoritmo constrói um "perfil de audiência" para o canal ao longo do tempo. Quando você mistura Pop Culture internacional com covers de Djavan e músicas originais de piano, você força o algoritmo a construir dois perfis de audiência incompatíveis, diluindo a precisão da distribuição de ambos.</p>
+        </div>
+      </div>
+      <div class="leakage-item">
+        <div class="leakage-num">03</div>
+        <div class="leakage-content">
+          <h4>Áudio nos Primeiros 10 Segundos</h4>
+          <p>Para um canal de Pop Culture baseado em clipes de performances ao vivo, o áudio dos primeiros 10 segundos é literalmente o produto. Se o primeiro som for comprimido, distorcido ou baixo demais para mobile sem fone, a experiência de abandono é imediata e silenciosa — o usuário desliza para cima sem você nunca saber por quê.</p>
+        </div>
+      </div>
+      <div class="leakage-item">
+        <div class="leakage-num">04</div>
+        <div class="leakage-content">
+          <h4>Finais Arrastados com CTA Explícito</h4>
+          <p>"Se você gostou, deixa o like, se inscreva no canal, ativa o sininho..." — cada segundo gasto nesse ritual é um segundo de retenção desperdiçado que derruba a curva do gráfico e não entrega nenhum valor ao usuário. Substitua integralmente por <strong>continuidade narrativa.</strong></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Conflito de Nicho -->
+    <div class="card">
+      <div class="card-title">⚡ O Conflito de Identidade em Dados</div>
+      <div class="conflict-grid">
+        <div class="conflict-col pop">
+          <div class="conflict-col-label">✅ Pop Culture — Coerente com o Nicho</div>
+          <div class="conflict-item"><span>Cultural monument (Short)</span><span class="conflict-views" style="color:var(--green)">34M</span></div>
+          <div class="conflict-item"><span>QUÍMICA PERFECTA (Short)</span><span class="conflict-views" style="color:var(--green)">19M</span></div>
+          <div class="conflict-item"><span>Só a Adele Pra Fazer Isso...</span><span class="conflict-views" style="color:var(--green)">4,2M</span></div>
+          <div class="conflict-item"><span>The Real Reason Shakira Left Piqué</span><span class="conflict-views" style="color:var(--green)">504K</span></div>
+          <div class="conflict-item"><span>Evolution 1995 to 2025</span><span class="conflict-views" style="color:var(--green)">504K</span></div>
+        </div>
+        <div class="conflict-col piano">
+          <div class="conflict-col-label">❌ Piano/Cover — Conflito Algorítmico</div>
+          <div class="conflict-item"><span>Oceano – Bruno Mayson (Djavan Cover)</span><span class="conflict-views" style="color:var(--amber)">2,8K</span></div>
+          <div class="conflict-item"><span>Bruno canta 'My All' para Casamento</span><span class="conflict-views" style="color:var(--red)">119</span></div>
+          <div class="conflict-item"><span>Temporary Heaven – Piano Ballad</span><span class="conflict-views" style="color:var(--red)">92</span></div>
+          <div class="conflict-item"><span>Thousand Years – piano, violino e cello</span><span class="conflict-views" style="color:var(--red)">52</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gold-rule">
+      <div class="gold-rule-icon">⚖️</div>
+      <div class="gold-rule-text"><strong>Regra de Ouro #6 —</strong> Os últimos 15 segundos de um vídeo são tão importantes quanto os primeiros 15. Um usuário que chega ao final com alta retenção está no estado de maior receptividade emocional — e é exatamente nesse momento que você deve <strong>direcioná-lo para o próximo vídeo</strong>, não pedir like.</div>
+    </div>
+  </section>
+
+  <!-- SEÇÃO 8 – AÇÃO -->
+  <section id="acao">
+    <div class="section-header">
+      <div class="section-num">Seção 08</div>
+      <div class="section-title">Plano de Otimização Fundamentalista — Ação Imediata</div>
+      <div class="section-rule"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <p>Tudo abaixo pode ser executado <strong style="color:var(--gold);">hoje</strong>, sem regravar nada, sem novo equipamento, diretamente no YouTube Studio.</p>
+    </div>
+
+    <div class="action-list">
+      <div class="action-item">
+        <div class="action-step">Passo 01</div>
+        <div class="action-content">
+          <h4>Re-título dos Underdogs (SEO de Cauda Longa)</h4>
+          <p>Abra os vídeos com 100–500K views e reescreva os títulos incorporando queries de cauda longa que as pessoas realmente digitam:</p>
+          <code>❌ "SHAKIRA: Evolution that gives CHILLS! From 1995 to 2025"
+✅ "Shakira 1995 to 2025: The Transformation Nobody Saw Coming"</code>
+          <p>A segunda versão contém a query exata que um fã curioso digitaria no YouTube Search.</p>
+        </div>
+      </div>
+
+      <div class="action-item">
+        <div class="action-step">Passo 02</div>
+        <div class="action-content">
+          <h4>Atualização de Descrições (os primeiros 150 caracteres são indexados)</h4>
+          <p>Os primeiros 150 caracteres aparecem nos resultados de busca do YouTube e do Google. Substitua links e hashtags por uma frase com a keyword principal + secondary keyword:</p>
+          <code>"Shakira's full evolution from her debut in 1995 to the Las Mujeres Ya No Lloran World Tour 2025 — every transformation, every reinvention explained."</code>
+        </div>
+      </div>
+
+      <div class="action-item">
+        <div class="action-step">Passo 03</div>
+        <div class="action-content">
+          <h4>Re-capa Manual — A/B Testing em Tempo Real</h4>
+          <p>Identifique os 3 Underdogs com maior potencial de busca. Crie thumbnail alternativa com: (a) rosto de Shakira com expressão extrema, (b) texto em branco/amarelo com no máximo 4 palavras, (c) elemento de contraste único. Publique e monitore o CTR por 48–72h no Studio. Se subir mais de <strong style="color:var(--gold);">1,5 ponto percentual</strong>, mantenha. Se não, reverta.</p>
+        </div>
+      </div>
+
+      <div class="action-item">
+        <div class="action-step">Passo 04</div>
+        <div class="action-content">
+          <h4>Link Fixado nos Comentários</h4>
+          <p>Nos seus 10 vídeos de maior tráfego ativo, fixe um comentário seu direcionando para a playlist temática mais relevante. Isso não é spam — é <strong style="color:var(--text);">arquitetura de sessão.</strong></p>
+        </div>
+      </div>
+
+      <div class="action-item">
+        <div class="action-step">Passo 05</div>
+        <div class="action-content">
+          <h4>Hashtags Estratégicas (no máximo 3)</h4>
+          <p>O YouTube indexa até 3 hashtags de forma eficiente. Mais do que isso dilui o sinal. Para o seu nicho:</p>
+          <code>#Shakira #PopCulture + hashtag de evento específico quando relevante (ex: #LasMuseresYaNoLloran)</code>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEÇÃO 9 – PAUTA -->
+  <section id="pauta">
+    <div class="section-header">
+      <div class="section-num">Seção 09</div>
+      <div class="section-title">Engenharia de Pauta e Projeção de Demanda</div>
+      <div class="section-rule"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔬 Veritasium Framework: Testar Antes de Gravar</div>
+      <p>O maior risco do canal não é postar conteúdo ruim — é postar <strong style="color:var(--text);">conteúdo sem demanda prévia verificada</strong>. Veritasium testa os títulos antes de gravar — ele pesquisa se o volume de busca para a ideia justifica o investimento de produção. Você pode e deve fazer o mesmo com o autocomplete do YouTube.</p>
+    </div>
+
+    <div class="pauta-grid">
+      <div class="pauta-card">
+        <div class="pauta-icon">🔮</div>
+        <h4>Calendário de Eventos = Calendário Editorial</h4>
+        <p>Grammy, VMAs, turnês, aniversários de álbuns, Super Bowl, Met Gala — todos têm pico de busca previsível. Um vídeo publicado <strong>48 horas antes do pico</strong> captura a curva ascendente. Depois do pico, você compete com dezenas de outros criadores.</p>
+      </div>
+      <div class="pauta-card">
+        <div class="pauta-icon">⏳</div>
+        <h4>Ephemeral vs. Evergreen</h4>
+        <p><strong>Ephemeral:</strong> "Shakira no Super Bowl 2026" — pico em 72h, morte em 7 dias.<br><br><strong>Evergreen:</strong> "Por que Shakira Nunca Envelhece?" — crescimento lento, tráfego de busca por 2–3 anos.</p>
+      </div>
+      <div class="pauta-card">
+        <div class="pauta-icon">📊</div>
+        <h4>Proporção Ideal de Portfólio</h4>
+        <p>Para canais de Pop Culture neste estágio:<br><br><strong style="color:var(--amber);">60% Ephemeral</strong> — picos de tráfego e novos inscritos<br><strong style="color:var(--blue);">40% Evergreen</strong> — audiência fiel que retorna organicamente</p>
+      </div>
+      <div class="pauta-card">
+        <div class="pauta-icon">🌐</div>
+        <h4>Sub-nichos Adjacentes Inexplorados</h4>
+        <p>O canal opera 80% em Shakira + Adele. Sub-nichos com sobreposição direta de audiência: <strong>Beyoncé</strong> (60%+ de sobreposição com audiência Shakira), comparações de era, bastidores de produções icônicas, dramas com narrativa de superação.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔍 Análise de Lacuna de Conteúdo no Nicho</div>
+      <p>Pesquise as 5 queries mais relevantes do seu nicho (ex: "Shakira 2025 tour", "Adele emotional performance", "Shakira Piqué real story") e analise os primeiros 10 resultados. Identifique o que não existe ainda: existe algum ângulo emocional, cronológico ou comparativo que os vídeos presentes ignoram? Essa lacuna é o seu próximo vídeo.</p>
+      <div class="socratic" style="margin-top:14px;">
+        <div class="socratic-icon">🔍</div>
+        <p>Veritasium chama isso de "o vídeo que deveria existir e ainda não existe." — Essa é a pergunta que deve guiar cada pauta.</p>
+      </div>
+    </div>
+
+    <div class="gold-rule">
+      <div class="gold-rule-icon">⚖️</div>
+      <div class="gold-rule-text"><strong>Regra de Ouro #7 —</strong> A proporção ideal de portfólio para canais de Pop Culture neste estágio é <strong>60% Ephemeral / 40% Evergreen</strong>. O conteúdo efêmero gera picos de tráfego e novos inscritos; o evergreen converte esses inscritos em audiência fiel que retorna organicamente.</div>
+    </div>
+  </section>
+
+  <!-- SEÇÃO 10 – SÍNTESE -->
+  <section id="sintese">
+    <div class="section-header">
+      <div class="section-num">Seção 10</div>
+      <div class="section-title">Síntese Executiva de Alto Impacto</div>
+      <div class="section-rule"></div>
+    </div>
+
+    <div class="synthesis">
+      <h2>O Diagnóstico Clínico do ClipVibe</h2>
+
+      <p>Você tem um dos ativos mais raros do YouTube — um Short com <strong>34 milhões de views</strong> em um canal de 70 mil inscritos. Isso significa que o mercado já validou sua capacidade de criar conteúdo viral. O problema não é criatividade. O problema não é o algoritmo. O problema não é equipamento.</p>
+
+      <div class="highlight-phrase">
+        "Você construiu um foguete de estágio único quando deveria estar construindo um sistema de propulsão composta."
+      </div>
+
+      <p>Seus Shorts explodem, capturam atenção global e então... não levam a lugar nenhum. O long-form está morto por conflito de identidade de nicho. As playlists não funcionam como funis. As descrições não capturam busca orgânica. Os finais dos vídeos encerram sessões em vez de prolongá-las.</p>
+
+      <p><strong>Você não está perdendo para o algoritmo. Você está perdendo para a ausência de arquitetura.</strong> Cada vídeo seu que vai a 30 milhões de views e não converte em sessão longa, em inscrição qualificada e em tráfego para o próximo conteúdo é equivalente a um varejista que tem filas na porta da loja mas não tem prateleiras por dentro.</p>
+
+      <!-- Gap Visual -->
+      <div class="synthesis-gap">
+        <div class="synthesis-gap-col">
+          <div class="synthesis-gap-val" style="color:var(--text);">70K</div>
+          <div class="synthesis-gap-label">Inscritos Atuais</div>
+        </div>
+        <div class="synthesis-gap-arrow">→</div>
+        <div class="synthesis-gap-col">
+          <div class="synthesis-gap-val" style="color:var(--red);">US$59</div>
+          <div class="synthesis-gap-label">Receita Atual/Mês</div>
+        </div>
+        <div class="synthesis-gap-div"></div>
+        <div class="synthesis-gap-col">
+          <div class="synthesis-gap-val" style="color:var(--gold);">500K</div>
+          <div class="synthesis-gap-label">Potencial de Inscritos</div>
+        </div>
+        <div class="synthesis-gap-arrow">→</div>
+        <div class="synthesis-gap-col">
+          <div class="synthesis-gap-val" style="color:var(--green);">US$2K</div>
+          <div class="synthesis-gap-label">Potencial de Receita/Mês</div>
+        </div>
+      </div>
+
+      <p>O canal que você tem hoje com 34 milhões de views no topo do catálogo de Shorts deveria ter <strong>500 mil inscritos e US$ 2.000/mês de receita estimada</strong> — não 70 mil inscritos e US$ 59/mês. A diferença entre o que você tem e o que deveria ter é exatamente o tamanho do trabalho estrutural que este relatório acabou de mapear para você.</p>
+
+      <div class="highlight-phrase">
+        "Você já provou que sabe criar a isca perfeita — a questão agora é: para onde você está pescando?"
+      </div>
+
+      <p style="color:var(--gold-light); font-weight:500;">Não existe mais desculpa de algoritmo injusto. Existe só execução pendente.</p>
+    </div>
+
+    <!-- MENU DE EXPANSÃO -->
+    <div class="expansion">
+      <h3>⚙️ Menu de Expansão Modular</h3>
+      <p style="font-size:0.84rem; color:var(--muted2); margin-bottom:20px;">Com base nesta auditoria fundamentalista do canal ClipVibe, selecione como deseja prosseguir:</p>
+      <div class="expansion-list">
+        <div class="expansion-item">
+          <div class="expansion-n">1</div>
+          <div class="expansion-text">Transformar esta auditoria em um <strong style="color:var(--text);">Plano de Ação Ágil de 30 Dias</strong> — o que postar, o que mudar e o que testar nas próximas 4 semanas, com calendário editorial baseado em eventos de Pop Culture previstos.</div>
+          <div class="expansion-arrow">→</div>
+        </div>
+        <div class="expansion-item">
+          <div class="expansion-n">2</div>
+          <div class="expansion-text">Gerar <strong style="color:var(--text);">5 Títulos + Diretrizes de Thumbnail</strong> usando engenharia reversa do Short de 34 milhões de views, aplicados a novos conteúdos do nicho Shakira/Adele.</div>
+          <div class="expansion-arrow">→</div>
+        </div>
+        <div class="expansion-item">
+          <div class="expansion-n">3</div>
+          <div class="expansion-text">Criar um <strong style="color:var(--text);">Script de Cold Open (primeiros 60 segundos)</strong> para long-form, cientificamente estruturado para reter 80%+ da audiência inicial e fechar o abismo entre os 34M de Shorts e os 9,5K de long-form.</div>
+          <div class="expansion-arrow">→</div>
+        </div>
+        <div class="expansion-item">
+          <div class="expansion-n">4</div>
+          <div class="expansion-text"><strong style="color:var(--text);">Aprofundar o Ranking de Performance</strong>, categorizando vídeos específicos adicionais que você fornecer (com dados do YouTube Studio: views, CTR e AVD reais).</div>
+          <div class="expansion-arrow">→</div>
+        </div>
+        <div class="expansion-item">
+          <div class="expansion-n">5</div>
+          <div class="expansion-text">Criar um <strong style="color:var(--text);">Checklist Operacional de SEO de Cauda Longa</strong> completo para reativar seus Dead Weights e Underdogs — re-títulos, re-descrições e re-thumbnails priorizados por potencial de recuperação.</div>
+          <div class="expansion-arrow">→</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-brand">ClipVibe ✦ @brunomayson</div>
+    <div class="footer-meta">
+      Relatório Fundamentalista de Canal<br>
+      Auditoria Forense · Abril 2026<br>
+      Cientista de Dados de Audiência & Estrategista Sênior de YouTube
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  // Smooth active nav highlight
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-link');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(l => l.style.color = '');
+        const active = document.querySelector(`.nav-link[href="#${entry.target.id}"]`);
+        if (active) {
+          active.style.color = 'var(--gold)';
+          active.style.background = 'var(--gold-dim)';
+        }
+      }
+    });
+  }, { rootMargin: '-40% 0px -50% 0px' });
+  sections.forEach(s => observer.observe(s));
+  navLinks.forEach(l => l.addEventListener('click', () => {
+    navLinks.forEach(x => { x.style.color = ''; x.style.background = ''; });
+  }));
+
+  // Fade in on scroll
+  const fadeEls = document.querySelectorAll('.card, .outlier-card, .action-item, .leakage-item, .pauta-card, .matrix-wrapper, .retention-chart');
+  const fadeObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+        fadeObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  fadeEls.forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(16px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    fadeObserver.observe(el);
+  });
+</script>
+
+</body>
+</html>
